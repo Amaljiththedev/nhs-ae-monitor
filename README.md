@@ -12,7 +12,7 @@ This project loads 24 months of NHS England data into PostgreSQL, checks it, wor
 
 In November 2026, Liverpool University Hospitals dealt with **48.2%** of major A&E patients inside 4 hours, down from 52.1% a year earlier. The North West as a whole stayed at about 57.8%.
 
-Read the one-page version: [November 2026 briefing](reports/briefing_2026_11.md).
+Read the one-page version: [November 2026 briefing](reports/briefing_2026_11.md). There is also a [version written by AI](reports/ai_briefing_2026_11.md), with every number checked by code.
 
 ## How it works
 
@@ -28,8 +28,24 @@ Read the one-page version: [November 2026 briefing](reports/briefing_2026_11.md)
 | `sql/01_tables.sql` | Tables, with a note on what each column means |
 | `sql/02_views.sql` | 4-hour performance, monthly change, 12-month rolling figure, ranking |
 | `src/export_report_data.py` | Saves the results for Power BI |
+| `src/briefing_facts.py` | Works out the facts for the AI briefing |
+| `src/write_briefing.py` | Asks the AI to write it |
+| `src/number_checker.py` | Checks every sentence before it is saved |
 | `powerbi/` | The report, saved as a Power BI project |
-| `tests/` | 14 tests covering the reading, the checks and the SQL, run on GitHub after every push |
+| `tests/` | 43 tests covering the reading, the checks, the SQL and the AI briefing, run on GitHub after every push |
+
+## The AI briefing, and why its numbers can be trusted
+
+A small AI model running on my own laptop writes a short monthly briefing. It is never trusted with the numbers.
+
+1. **SQL works out the facts**, such as "Liverpool, within 4 hours: 52.1% to 48.2%".
+2. **The AI chooses five facts** and writes one sentence about each.
+3. **Fixed rules check every sentence**: the numbers, dates, place, direction and measure must match the fact. Reasons are blocked, because the data does not say why anything happened.
+4. **If anything fails, the problems go back to the AI.** After three failed tries, nothing is saved.
+
+I tested the checker on 12 months of real facts. It accepted all 108 true sentences and blocked all 1,328 that I had altered, for example by changing a digit or swapping the place.
+
+What it cannot do: the rules are strict, so the writing is plain, and they do not judge whether the AI picked the most useful facts. A person should still read it before it is sent.
 
 ## Can the numbers be trusted?
 
@@ -76,6 +92,13 @@ python -m pytest
 ```
 
 Open `powerbi/NHS_AE_Monitor.pbip`. Under **Transform data > Edit parameters**, set `DataFolder` to the full path of your `data/report` folder, then refresh.
+
+For the AI briefing, install [Ollama](https://ollama.com), then run the lines below. It needs about 6 GB of free memory and took about two minutes on my laptop.
+
+```
+ollama pull qwen3:8b
+python src/write_briefing.py 2026-11
+```
 
 `start_db.ps1` only starts the separate database on my own laptop. You do not need it.
 
