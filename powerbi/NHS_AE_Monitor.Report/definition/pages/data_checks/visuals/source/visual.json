@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "source",
+  "position": {
+    "x": 24,
+    "y": 484,
+    "z": 4000,
+    "height": 220,
+    "width": 520,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Where the figures come from",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#F5F5F5",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "NHS England publishes them every month as A&E Attendances and Emergency Admissions.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Booked appointments are counted, just as they are in the official headline figures.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Our England totals for November 2026 match the ones NHS England published.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

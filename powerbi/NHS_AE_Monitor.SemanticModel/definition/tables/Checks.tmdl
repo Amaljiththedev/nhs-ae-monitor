@@ -1,0 +1,40 @@
+table Checks
+
+	/// 0 means every check passed.
+	measure 'Problems found' =
+			SUM ( Checks[problem_rows] )
+		formatString: #,0
+
+	/// How many months this check ran on.
+	measure 'Months checked' =
+			DISTINCTCOUNT ( Checks[Month] )
+		formatString: #,0
+
+	column 'Month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Check'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Check
+
+	column 'problem_rows'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: problem_rows
+
+	partition Checks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data_checks.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"period", type date}, {"check_name", type text}, {"problem_rows", Int64.Type}}, "en-GB"),
+				    Renamed = Table.RenameColumns(Typed, {{"period", "Month"}, {"check_name", "Check"}})
+				in
+				    Renamed

@@ -1,0 +1,18 @@
+table Calendar
+	dataCategory: Time
+
+	column Month
+		dataType: dateTime
+		isKey
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Months = Table.Distinct(Table.SelectColumns(Files, {"Month"})),
+				    Sorted = Table.Sort(Months, {{"Month", Order.Ascending}})
+				in
+				    Sorted

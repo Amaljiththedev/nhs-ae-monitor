@@ -1,0 +1,23 @@
+table Trust
+
+	column 'org_code'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: org_code
+
+	column 'Trust'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Trust
+
+	partition Trust = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\trusts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"org_code", type text}, {"trust", type text}}, "en-GB"),
+				    Renamed = Table.RenameColumns(Typed, {{"trust", "Trust"}})
+				in
+				    Renamed

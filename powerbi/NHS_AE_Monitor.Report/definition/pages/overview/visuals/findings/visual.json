@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "findings",
+  "position": {
+    "x": 24,
+    "y": 328,
+    "z": 4000,
+    "height": 376,
+    "width": 480,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "November 2026 at a glance",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#F5F5F5",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Liverpool came bottom of the 18 North West trusts, with just 48.2% of patients dealt with inside 4 hours.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "That is down from 52.1% a year earlier, while the region as a whole held steady at around 58%.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "1,270 patients waited 12 hours or more for a bed, up from 1,040.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Alder Hey only treats children, so comparing it with the others is not quite fair.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The NHS standard is 95%.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#F5F5F5"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "\"Within 4 hours\" means admitted, transferred or discharged within 4 hours of arriving.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#BDBDBD"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,2 @@
+/// Folder holding the CSV files made by src/export_report_data.py
+expression DataFolder = "C:\nhs-ae-monitor\data\report" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

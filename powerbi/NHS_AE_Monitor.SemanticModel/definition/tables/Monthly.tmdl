@@ -1,0 +1,139 @@
+table Monthly
+
+	/// Share of main A&E patients who left within 4 hours of arriving.
+	measure '4-hour %' =
+			DIVIDE ( SUM ( Monthly[att_type1] ) - SUM ( Monthly[over4_type1] ), SUM ( Monthly[att_type1] ) )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// The same, for the chosen month (the latest month if none is chosen).
+	measure '4-hour % in month' =
+			VAR latest = MAX ( Monthly[period] )
+			RETURN CALCULATE ( [4-hour %], Calendar[Month] = latest )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// The chosen trust (Liverpool if none is chosen).
+	measure 'Trust 4-hour %' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			RETURN CALCULATE ( [4-hour %], REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, Calendar[Month] = latest )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// All North West trusts added together, then divided.
+	measure 'North West 4-hour %' =
+			VAR latest = MAX ( Monthly[period] )
+			RETURN CALCULATE ( [4-hour %], REMOVEFILTERS ( Trust ), Calendar[Month] = latest )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Percentage points up or down since the month before.
+	measure 'Change from last month (points)' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			VAR now_pct = CALCULATE ( [4-hour %], REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, REMOVEFILTERS ( Calendar ), Calendar[Month] = latest )
+			VAR before_pct = CALCULATE ( [4-hour %], REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, REMOVEFILTERS ( Calendar ), Calendar[Month] = EDATE ( latest, -1 ) )
+			RETURN IF ( NOT ISBLANK ( before_pct ), 100 * ( now_pct - before_pct ) )
+		formatString: +0.0" pts";-0.0" pts";0.0" pts"
+
+	/// 1 is best.
+	measure 'Rank in North West' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			VAR mine = [Trust 4-hour %]
+			VAR everyone = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( Trust[org_code] ), "pct", CALCULATE ( [4-hour %], Calendar[Month] = latest ) ), REMOVEFILTERS ( Trust ) )
+			VAR scored = FILTER ( everyone, NOT ISBLANK ( [pct] ) )
+			RETURN ( COUNTROWS ( FILTER ( scored, [pct] > mine ) ) + 1 ) & " of " & COUNTROWS ( scored )
+
+	/// Patients who waited 12 hours or more for a bed after the decision to admit.
+	measure '12+ hour waits' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			RETURN CALCULATE ( SUM ( Monthly[dta_12h_plus] ), REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, Calendar[Month] = latest )
+		formatString: #,0
+
+	/// Type 1 attendances, including booked appointments.
+	measure 'Main A&E attendances' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			RETURN CALCULATE ( SUM ( Monthly[att_type1] ), REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, Calendar[Month] = latest )
+		formatString: #,0
+
+	/// Rolling 12-month figure, calculated in SQL.
+	measure '12-month 4-hour %' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			RETURN CALCULATE ( MAX ( Monthly[pct_4h_type1_12m] ), REMOVEFILTERS ( Trust ), Trust[org_code] = chosen, Calendar[Month] = latest )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Which trust and month the numbers are for.
+	measure 'Showing' =
+			VAR latest = MAX ( Monthly[period] )
+			VAR chosen = SELECTEDVALUE ( Trust[org_code], "REM" )
+			RETURN CALCULATE ( MAX ( Trust[Trust] ), REMOVEFILTERS ( Trust ), Trust[org_code] = chosen ) & ", " & FORMAT ( latest, "mmmm yyyy" )
+
+	/// Liverpool in bright red, everyone else in dark red.
+	measure 'Bar colour' =
+			IF ( MAX ( Trust[org_code] ) = "REM", "#E5202B", "#6B0F14" )
+
+	column 'period'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: period
+
+	column 'org_code'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: org_code
+
+	column 'att_type1'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: att_type1
+
+	column 'over4_type1'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: over4_type1
+
+	column 'att_all'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: att_all
+
+	column 'over4_all'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: over4_all
+
+	column 'dta_12h_plus'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: dta_12h_plus
+
+	column 'pct_4h_type1_12m'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: pct_4h_type1_12m
+
+	partition Monthly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\kpi_monthly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"period", type date}, {"org_code", type text}, {"att_type1", Int64.Type}, {"over4_type1", Int64.Type}, {"att_all", Int64.Type}, {"over4_all", Int64.Type}, {"dta_12h_plus", Int64.Type}, {"pct_4h_type1_12m", type number}}, "en-GB"),
+				    Renamed = Table.RenameColumns(Typed, {})
+				in
+				    Renamed

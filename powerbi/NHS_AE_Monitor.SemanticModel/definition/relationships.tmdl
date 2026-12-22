@@ -1,0 +1,16 @@
+relationship b8bb2e14-671f-408f-887b-1a90be2ad1cb
+	fromColumn: Monthly.period
+	toColumn: Calendar.Month
+
+relationship 7927c618-9de7-4cc4-882c-31b062046318
+	fromColumn: Monthly.org_code
+	toColumn: Trust.org_code
+
+relationship 209858b4-b11c-4ca7-9781-36dce3e02bd7
+	fromColumn: Checks.Month
+	toColumn: Calendar.Month
+
+relationship 0f315323-f3c1-4c19-880a-579ac55508a4
+	fromColumn: Files.Month
+	toColumn: Calendar.Month
+

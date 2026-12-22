@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NHS_AE_Monitor"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "49e77506-70d5-4539-b773-9d7bba6f0bd9"
+  }
+}

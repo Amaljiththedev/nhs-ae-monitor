@@ -1,0 +1,52 @@
+table Files
+
+	/// One file per month.
+	measure 'Months loaded' =
+			DISTINCTCOUNT ( Files[Month] )
+		formatString: #,0
+
+	/// One row per provider per month, all of England.
+	measure 'Rows loaded' =
+			SUM ( Files[providers] )
+		formatString: #,0
+
+	/// Files with "revised" in the name.
+	measure 'Revised files' =
+			SUM ( Files[is_revised] )
+		formatString: #,0
+
+	column 'Month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'File'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: File
+
+	column 'providers'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: providers
+
+	column 'is_revised'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: is_revised
+
+	partition Files = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\source_files.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"period", type date}, {"source_file", type text}, {"providers", Int64.Type}, {"is_revised", Int64.Type}}, "en-GB"),
+				    Renamed = Table.RenameColumns(Typed, {{"period", "Month"}, {"source_file", "File"}})
+				in
+				    Renamed
