@@ -89,4 +89,3 @@ Open `powerbi/NHS_AE_Monitor.pbip`. Under **Transform data > Edit parameters**, 
 
 Data: NHS England, [A&E Attendances and Emergency Admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/).
 
-Built with help from an AI coding assistant (Claude Code).
